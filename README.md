@@ -17,9 +17,9 @@ config.js    공개 값만: GOOGLE_CLIENT_ID, RELAY_URL
    RELAY_URL: "https://ai-office-relay.onrender.com",
    ```
 2. Google Cloud > API 및 서비스 > 사용자 인증 정보 > OAuth 클라이언트(웹 애플리케이션)에
-   **승인된 JavaScript 원본**으로 대시보드 주소를 넣습니다.
-   `https://johnlee-usfk.github.io`
-3. 릴레이의 `ALLOWED_ORIGINS` 도 같은 출처로 맞춥니다(기본값이 이미 `https://johnlee-usfk.github.io`).
+   **승인된 JavaScript 원본**으로 출처만 넣습니다(경로 제외).
+   `https://juleeusn.github.io`   ← 대시보드 주소는 `https://juleeusn.github.io/ai-office-web/`
+3. 릴레이의 `ALLOWED_ORIGINS` 도 같은 출처로 맞춥니다(기본값은 `*` 이며, 운영 시 `https://juleeusn.github.io` 로 좁힙니다).
 4. `ALLOWED_EMAILS` 에 로그인할 구글 계정을 넣습니다.
 
 ## 동작
