@@ -4,7 +4,7 @@
  */
 window.AI_OFFICE_CONFIG = {
   // Google Cloud > 사용자 인증 정보 > OAuth 클라이언트 ID (웹 애플리케이션)
-  GOOGLE_CLIENT_ID: "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com",
+  GOOGLE_CLIENT_ID: "583209183858-ogqi4a3i5mnjj7cnfbpr9ta4mcitmovl.apps.googleusercontent.com",
 
   // Render에 올린 릴레이 주소 (끝에 / 없이)
   RELAY_URL: "https://ai-office-relay-wsla.onrender.com",
