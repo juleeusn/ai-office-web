@@ -497,7 +497,7 @@ body {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 24px;
+  bottom: 88px;
   transform: translateX(-50%);
   background: rgba(25, 25, 25, 0.9);
   color: #fff;
@@ -586,5 +586,10 @@ body {
 
   .send-button {
     padding: 0 14px;
+  }
+
+  .toast {
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    font-size: 12px;
   }
 }

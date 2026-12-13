@@ -189,18 +189,17 @@
     return item.source === "pickle" ? SPEAKERS.pickle : SPEAKERS.muse;
   }
 
-  function stripMeetingHeader(text) {
-    return String(text || "").replace(/^\[자동 회의 \d+\/\d+\]\s*주제:\s*/, "");
-  }
-
-  /** 1턴 머리말(\[자동 회의 n/m\] 주제:)을 떼고 주제·본문만 남긴다. */
+  /** 1턴 머리말("[자동 회의 n/m] 주제:")을 떼고 주제·본문만 남긴다. */
   function displayText(item) {
     const raw = String(item.message || "");
-    if (!item.meeting_id || item.turn_index < 2) {
-      const body = stripMeetingHeader(raw).trim();
-      return body || item.topic || raw;
-    }
-    return "";
+    if (item.meeting_id && item.turn_index >= 2) return ""; // 중계문은 배지로 접는다
+    const match = raw.match(/^\[자동 회의 \d+\/\d+\]\s*주제:\s*([\s\S]*)$/);
+    if (!match) return raw.trim();
+    let rest = match[1] || "";
+    const topic = item.topic || "";
+    if (topic && rest.startsWith(topic)) rest = rest.slice(topic.length);
+    rest = rest.replace(/^\s+/, "").trim();
+    return rest || topic || raw.replace(/^\[[^\]]*\]\s*/, "");
   }
 
   function turnBadge(item) {
@@ -232,11 +231,10 @@
 
   function renderRelayBadge(item) {
     const target = item.source === "pickle" ? SPEAKERS.pickle : SPEAKERS.muse;
-    const doing = item.status === "done" ? "답변 도착" : "에게 전달 중";
     const text =
       item.status === "done"
         ? `🤝 회의 ${item.turn_index}/${item.max_turns} · ${target.name} 답변 도착`
-        : `🤝 회의 ${item.turn_index}/${item.max_turns} · ${target.name}${doing}`;
+        : `🤝 회의 ${item.turn_index}/${item.max_turns} · ${target.name}에게 전달 중`;
     const wrap = makeEl("div", "relay-badge");
     wrap.appendChild(makeEl("span", "", text));
     return wrap;
@@ -288,9 +286,17 @@
   }
 
   function updateOrderStatus(items) {
+    if (!items.length) {
+      el.orderStatus.textContent = "";
+      return;
+    }
     const stamp = state.orderSyncedAt ? `확인 ${clockText(state.orderSyncedAt)}` : "";
     const waiting = items.some((i) => i.status === "pending");
-    el.orderStatus.textContent = waiting ? `다음 답변을 기다려요 · ${stamp}` : stamp ? `답변 도착 · ${stamp}` : "";
+    el.orderStatus.textContent = waiting
+      ? `다음 답변을 기다려요 · ${stamp}`
+      : stamp
+        ? `답변 도착 · ${stamp}`
+        : "";
   }
 
   async function ackVisible(items) {
@@ -466,7 +472,7 @@
     return [
       {
         id: "d1",
-        message: "12월 가족 여행 계획을 세워 줘",
+        message: "[자동 회의 1/4] 주제: 12월 가족 여행 계획을 세워 줘\n\n12월 가족 여행 계획을 세워 줘",
         source: "web",
         origin: "user",
         status: "done",
@@ -553,12 +559,14 @@
 
   async function setupGoogle() {
     if (placeholderInConfig()) {
+      el.googleButton.classList.add("hidden");
       setGateMessage(
         "config.js 에 GOOGLE_CLIENT_ID 와 RELAY_URL 을 먼저 넣어 주세요. (README 참고)",
         true
       );
       return;
     }
+    el.googleButton.classList.remove("hidden");
     try {
       await loadGoogleScript();
       google.accounts.id.initialize({
