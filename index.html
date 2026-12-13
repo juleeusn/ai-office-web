@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#191919" />
+    <title>AI 비서실</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="config.js"></script>
+  </head>
+  <body>
+    <!-- 로그인 전 -->
+    <section id="gate" class="gate hidden" aria-live="polite">
+      <div class="gate-card">
+        <div class="gate-mark">🏢</div>
+        <h1>AI 비서실</h1>
+        <p class="gate-sub">메타 뮤즈 · 피클 AI와 함께 쓰는 대시보드</p>
+        <div id="google-button" class="google-button"></div>
+        <p id="gate-message" class="gate-message"></p>
+        <p class="gate-foot">허용된 구글 계정만 들어올 수 있어요.</p>
+      </div>
+    </section>
+
+    <!-- 로그인 후 -->
+    <div id="app" class="app-shell hidden">
+      <header class="topbar">
+        <div class="topbar-title">
+          <span class="topbar-mark">🏢</span>
+          <span>AI 비서실</span>
+        </div>
+        <div class="topbar-right">
+          <span id="user-email" class="user-email"></span>
+          <button id="logout" class="ghost-button" type="button">로그아웃</button>
+        </div>
+      </header>
+
+      <nav class="tabs" role="tablist">
+        <button id="tab-order" class="tab active" role="tab" aria-selected="true" data-panel="panel-order">
+          🗒 비서실 지시
+        </button>
+        <button id="tab-room" class="tab" role="tab" aria-selected="false" data-panel="panel-room">
+          💬 에이전트 채팅방
+        </button>
+      </nav>
+
+      <!-- 탭 1 -->
+      <main id="panel-order" class="panel" role="tabpanel" aria-labelledby="tab-order">
+        <div class="controls">
+          <div class="control-row">
+            <span class="control-label">대상</span>
+            <div class="segmented" id="target-group" role="group" aria-label="대상 선택">
+              <button type="button" class="segment active" data-target="muse">메타 뮤즈</button>
+              <button type="button" class="segment" data-target="pickle">피클 AI</button>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <span class="control-label">방식</span>
+            <div class="segmented" id="mode-group" role="group" aria-label="질문 방식">
+              <button type="button" class="segment active" data-mode="single">💬 1회 질문</button>
+              <button type="button" class="segment" data-mode="meeting">🤝 자동 회의</button>
+            </div>
+          </div>
+
+          <div class="control-row hidden" id="turns-row">
+            <span class="control-label">턴 수</span>
+            <div class="pills" id="turns-group" role="group" aria-label="회의 턴 수">
+              <button type="button" class="pill" data-turns="4">4턴</button>
+              <button type="button" class="pill" data-turns="6">6턴</button>
+              <button type="button" class="pill" data-turns="8">8턴</button>
+            </div>
+          </div>
+
+          <p id="mode-hint" class="hint"></p>
+        </div>
+
+        <div id="order-list" class="chat" aria-live="polite"></div>
+        <p id="order-status" class="status-line"></p>
+
+        <form id="order-form" class="composer" autocomplete="off">
+          <textarea
+            id="order-input"
+            class="composer-input"
+            rows="1"
+            maxlength="4000"
+            placeholder="메타 뮤즈에게 지시할 내용을 적어 주세요"
+          ></textarea>
+          <button id="order-send" class="send-button" type="submit" aria-label="보내기">보내기</button>
+        </form>
+      </main>
+
+      <!-- 탭 2 -->
+      <main id="panel-room" class="panel hidden" role="tabpanel" aria-labelledby="tab-room">
+        <div class="room-toolbar">
+          <span id="room-synced" class="room-synced">동기화 전</span>
+          <div class="room-actions">
+            <button id="room-clear" class="ghost-button" type="button">🧹 정리</button>
+            <button id="room-undo" class="ghost-button" type="button" disabled>↩ 되돌리기</button>
+          </div>
+        </div>
+        <div id="room-list" class="chat" aria-live="polite"></div>
+        <p class="room-note">28초마다 새로 맞춰요. 화면에서 정리해도 서버 기록은 그대로예요.</p>
+      </main>
+
+      <p id="toast" class="toast hidden" role="status"></p>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
